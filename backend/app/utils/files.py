@@ -55,10 +55,37 @@ def save_annotated_image(image: np.ndarray) -> str:
     return filename
 
 
+def save_depth_visualization(depth_map: np.ndarray) -> str:
+    finite_depth = depth_map[np.isfinite(depth_map)]
+    if finite_depth.size == 0:
+        raise ValueError("The depth map contains no finite values.")
+    lower, upper = np.percentile(finite_depth, [2, 98])
+    if upper <= lower:
+        raise ValueError("The depth map has no usable range to visualize.")
+    safe_depth = np.nan_to_num(depth_map, nan=lower, posinf=upper, neginf=lower)
+    normalized = np.clip((safe_depth - lower) / (upper - lower), 0, 1)
+    grayscale = (normalized * 255).astype(np.uint8)
+    visualization = cv2.applyColorMap(grayscale, cv2.COLORMAP_TURBO)
+    filename = f"{uuid.uuid4().hex}.png"
+    output_path = OUTPUT_DIR / filename
+    if not cv2.imwrite(str(output_path), visualization):
+        raise RuntimeError("Could not save the depth visualization.")
+    return filename
+
+
 def safe_result_path(filename: str) -> Path:
     if not re.fullmatch(r"[a-f0-9]{32}\.jpg", filename):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Result not found.")
     result_path = (OUTPUT_DIR / filename).resolve()
     if result_path.parent != OUTPUT_DIR.resolve() or not result_path.is_file():
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Result not found.")
+    return result_path
+
+
+def safe_depth_map_path(filename: str) -> Path:
+    if not re.fullmatch(r"[a-f0-9]{32}\.png", filename):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Depth map not found.")
+    result_path = (OUTPUT_DIR / filename).resolve()
+    if result_path.parent != OUTPUT_DIR.resolve() or not result_path.is_file():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Depth map not found.")
     return result_path

@@ -24,5 +24,6 @@ button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px soli
 .icon-button:hover { background: #243542; color: white; }
 .spinner { width: 1rem; height: 1rem; border: 2px solid rgba(9, 19, 28, .25); border-top-color: #09131c; border-radius: 9999px; animation: spin .7s linear infinite; }
 .stat-chip { border: 1px solid #243542; border-radius: 9999px; padding: .4rem .7rem; }
+.depth-legend { background: linear-gradient(90deg, #30123b, #466be3, #35b779, #fde725, #f1605d); }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }

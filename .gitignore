@@ -10,6 +10,8 @@ backend/uploads/*
 backend/outputs/*
 !backend/outputs/.gitkeep
 *.pt
+*.pth
+*.pth.part
 *.onnx
 *.engine
 *.log

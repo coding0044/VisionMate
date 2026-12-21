@@ -1,5 +1,6 @@
 import threading
 
+import cv2
 import numpy as np
 from ultralytics import YOLO
 
@@ -27,6 +28,10 @@ class Detector:
             if self._model is not None:
                 return
             try:
+                import torch
+
+                torch.set_num_threads(settings.inference_cpu_threads)
+                cv2.setNumThreads(1)
                 self._model = YOLO(settings.model_name)
                 self._error = None
             except Exception as exc:

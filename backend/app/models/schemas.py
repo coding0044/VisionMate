@@ -1,4 +1,6 @@
-from pydantic import BaseModel
+from typing import Literal
+
+from pydantic import BaseModel, Field
 
 
 class Detection(BaseModel):
@@ -6,6 +8,8 @@ class Detection(BaseModel):
     confidence: float
     bbox: list[float]
     position: str
+    distance_meters: float | None = None
+    distance_status: Literal["estimated", "unavailable"] = "unavailable"
 
 
 class ObjectCount(BaseModel):
@@ -25,11 +29,23 @@ class ImageAnalysisResponse(BaseModel):
     objects: list[ObjectCount]
     summary: str
     annotated_image_url: str
+    depth_map_url: str | None = None
+    depth_status: Literal["ready", "unavailable"] = "unavailable"
 
 
 class VideoFrame(BaseModel):
     timestamp_seconds: float
     detections: list[Detection]
+
+
+class VideoDistanceSummary(BaseModel):
+    class_name: str
+    observations: int
+    first_timestamp_seconds: float
+    first_distance_meters: float
+    last_timestamp_seconds: float
+    last_distance_meters: float
+    change_meters: float
 
 
 class VideoAnalysisResponse(BaseModel):
@@ -42,6 +58,9 @@ class VideoAnalysisResponse(BaseModel):
     frames: list[VideoFrame]
     summary: str
     annotated_image_url: str | None
+    depth_map_url: str | None = None
+    depth_status: Literal["ready", "unavailable"] = "unavailable"
+    distance_summaries: list[VideoDistanceSummary] = Field(default_factory=list)
 
 
 class HealthResponse(BaseModel):
@@ -52,4 +71,13 @@ class HealthResponse(BaseModel):
 class ModelHealthResponse(BaseModel):
     ready: bool
     model_name: str
+    error: str | None = None
+
+
+class DepthModelHealthResponse(BaseModel):
+    ready: bool
+    model_name: str
+    dataset: Literal["indoor", "outdoor"]
+    encoder: str
+    device: str | None = None
     error: str | None = None

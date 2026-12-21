@@ -3,6 +3,8 @@ export interface Detection {
   confidence: number;
   bbox: number[];
   position: "Left" | "Center" | "Right";
+  distance_meters: number | null;
+  distance_status: "estimated" | "unavailable";
 }
 
 export interface ObjectCount {
@@ -22,11 +24,23 @@ export interface ImageAnalysis {
   objects: ObjectCount[];
   summary: string;
   annotated_image_url: string;
+  depth_map_url: string | null;
+  depth_status: "ready" | "unavailable";
 }
 
 export interface VideoFrame {
   timestamp_seconds: number;
   detections: Detection[];
+}
+
+export interface VideoDistanceSummary {
+  class_name: string;
+  observations: number;
+  first_timestamp_seconds: number;
+  first_distance_meters: number;
+  last_timestamp_seconds: number;
+  last_distance_meters: number;
+  change_meters: number;
 }
 
 export interface VideoAnalysis {
@@ -39,6 +53,9 @@ export interface VideoAnalysis {
   frames: VideoFrame[];
   summary: string;
   annotated_image_url: string | null;
+  depth_map_url: string | null;
+  depth_status: "ready" | "unavailable";
+  distance_summaries: VideoDistanceSummary[];
 }
 
 export type AnalysisResult = ImageAnalysis | VideoAnalysis;
